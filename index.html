@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#16191f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Drive テキスト</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#16191f; --panel:#1e222a; --panel2:#262b35; --line:#323846;
+  --text:#dfe3ea; --sub:#8f98a8; --accent:#7cc4a4; --accent-ink:#0f2a1f; --warn:#e3b55f; --danger:#e07a6f;
+  --ed-bg:#1a1d24;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f4f1ea; --panel:#fbf9f4; --panel2:#ece8de; --line:#ddd7ca;
+    --text:#2c2f36; --sub:#7a7f89; --accent:#2f8a64; --accent-ink:#fff; --warn:#a8741a; --danger:#c0473b; --ed-bg:#fffdf8; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text)}
+body{font:15px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.screen{display:none;height:100dvh;flex-direction:column}
+.screen.on{display:flex}
+header{display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;
+  background:var(--panel);border-bottom:1px solid var(--line);min-height:52px;flex:none}
+header h1{flex:1;margin:0 4px;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;border-radius:10px;min-width:42px;height:42px;font-size:19px;display:grid;place-items:center;padding:0 8px}
+.ib:active{background:var(--panel2)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 16px;font-size:15px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.45}
+.btn:active{filter:brightness(1.15)}
+main{flex:1;overflow:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+
+/* ホーム */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.actions .btn{padding:14px 10px}
+.sec{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:12px;margin:6px 4px}
+.list{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list li{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li:active{background:var(--panel2)}
+.list .nm{flex:1;min-width:0}
+.list .nm b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .nm small{color:var(--sub);font-size:12px}
+.dot{color:var(--warn);font-size:12px;white-space:nowrap}
+.empty{color:var(--sub);text-align:center;padding:28px 10px;font-size:13px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.center p{color:var(--sub);margin:0;font-size:14px}
+
+/* 編集 */
+#ed-title{cursor:pointer}
+#ed-status{font-size:11px;color:var(--sub);white-space:nowrap}
+#ed-status.dirty{color:var(--warn)}
+#ed-save{font-size:14px;font-weight:600;padding:0 14px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink)}
+#ed-save:disabled{background:var(--panel2);color:var(--sub)}
+#ed-wrap{flex:1;display:flex;min-height:0;background:var(--ed-bg)}
+.ed-plain{flex:1;width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--text);
+  padding:12px 14px;line-height:1.65;tab-size:4;font-family:inherit}
+.ed-plain.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono",monospace}
+.ed-plain.nowrap{white-space:pre;overflow-x:auto}
+#findbar{display:none;gap:6px;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line)}
+#findbar.on{display:flex}
+#findbar input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;font-size:16px}
+#tools{display:flex;gap:2px;overflow-x:auto;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);flex:none}
+#tools .ib{font-size:14px;min-width:46px;color:var(--sub)}
+#ed-info{margin-left:auto;align-self:center;font-size:11px;color:var(--sub);white-space:nowrap;padding:0 6px}
+
+/* 設定 */
+.form{display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--sub)}
+.form input[type=text],.form input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:15px;font-family:ui-monospace,Menlo,monospace}
+.form .row{flex-direction:row;align-items:center;justify-content:space-between;color:var(--text);font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:14px}
+.card p{margin:4px 0;font-size:13px;color:var(--sub)}
+code{background:var(--panel2);border-radius:6px;padding:1px 6px;font-size:13px;word-break:break-all;color:var(--text)}
+
+/* ダイアログ・トースト */
+#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+#modal.on{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:100%;max-width:480px;padding:18px;
+  margin-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:12px}
+#modal h2{margin:0;font-size:17px}
+#modal .msg{margin:0;color:var(--sub);font-size:14px;white-space:pre-wrap}
+#modal input{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font-size:16px}
+#modal .btns{display:flex;flex-direction:column;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);
+  padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#busy{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  background-size:40% 100%;background-repeat:no-repeat;animation:bz 1s linear infinite;display:none}
+#busy.on{display:block}
+@keyframes bz{from{background-position:-40% 0}to{background-position:140% 0}}
+</style>
+</head>
+<body>
+<div id="busy"></div>
+
+<!-- ログイン -->
+<section class="screen" id="s-login">
+  <div class="center">
+    <img src="icon.svg" width="72" height="72" alt="">
+    <h2 style="margin:0">Drive テキスト</h2>
+    <p>Google ドライブのテキストファイルを<br>そのまま開いて編集・上書き保存します。</p>
+    <button class="btn primary" id="login-btn">Google でログイン</button>
+    <button class="btn" data-go="settings">設定</button>
+  </div>
+</section>
+
+<!-- ホーム -->
+<section class="screen" id="s-home">
+  <header>
+    <h1>Drive テキスト</h1>
+    <button class="ib" id="home-refresh" title="再読み込み">⟳</button>
+    <button class="ib" data-go="settings" title="設定">⚙</button>
+  </header>
+  <main>
+    <div class="actions">
+      <button class="btn primary" id="pick-btn">Drive から開く</button>
+      <button class="btn" id="new-btn">＋ 新規作成</button>
+    </div>
+    <div class="sec"><span>このアプリで開いたファイル</span><span id="list-count"></span></div>
+    <ul class="list" id="file-list"></ul>
+  </main>
+</section>
+
+<!-- 編集 -->
+<section class="screen" id="s-edit">
+  <header>
+    <button class="ib" id="ed-back" title="戻る">←</button>
+    <h1 id="ed-title"></h1>
+    <span id="ed-status"></span>
+    <button class="ib" id="ed-save" disabled>保存</button>
+  </header>
+  <div id="ed-wrap"></div>
+  <div id="findbar">
+    <input id="find-q" type="search" placeholder="検索" enterkeyhint="search">
+    <button class="ib" id="find-prev">↑</button>
+    <button class="ib" id="find-next">↓</button>
+    <button class="ib" id="find-close">✕</button>
+  </div>
+  <div id="tools"></div>
+</section>
+
+<!-- 設定 -->
+<section class="screen" id="s-settings">
+  <header>
+    <button class="ib" id="set-back" title="戻る">←</button>
+    <h1>設定</h1>
+  </header>
+  <main>
+    <div class="form">
+      <div class="card" id="setup-note">
+        <h3>最初に1回だけ必要な設定</h3>
+        <p>Google Cloud で作った「クライアントID」と「APIキー」を入れてください。手順は同梱の SETUP.md にあります。</p>
+        <p>OAuth クライアントの「承認済みの JavaScript 生成元」には次の値を登録します:</p>
+        <p><code id="origin"></code></p>
+      </div>
+      <label>クライアントID<input type="text" id="cfg-client" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+      <label>APIキー<input type="text" id="cfg-key" placeholder="AIza..." autocomplete="off" spellcheck="false"></label>
+      <label>プロジェクト番号(空欄ならクライアントIDから自動)<input type="text" id="cfg-proj" inputmode="numeric" autocomplete="off"></label>
+      <button class="btn primary" id="cfg-save">保存して再読み込み</button>
+
+      <div class="card">
+        <h3>表示</h3>
+        <div class="form" style="gap:10px">
+          <label class="row">文字サイズ <input type="number" id="pf-size" min="12" max="28" step="1" style="width:80px"></label>
+          <label class="row">等幅フォント <input type="checkbox" id="pf-mono"></label>
+          <label class="row">折り返す <input type="checkbox" id="pf-wrap"></label>
+        </div>
+      </div>
+      <button class="btn danger" id="logout-btn">ログアウト</button>
+      <p style="color:var(--sub);font-size:12px;text-align:center" id="ver"></p>
+    </div>
+  </main>
+</section>
+
+<div id="modal"><div class="box">
+  <h2 id="m-title"></h2>
+  <p class="msg" id="m-msg"></p>
+  <input id="m-input" type="text" style="display:none" autocomplete="off">
+  <div class="btns" id="m-btns"></div>
+</div></div>
+<div id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
